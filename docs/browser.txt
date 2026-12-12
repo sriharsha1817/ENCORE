@@ -1,0 +1,3 @@
+PASS 1360px: admin CRUD, filters, release gating, saved event, checkout, decoded payment and two admission QRs, live counts, print, cancellation, verification and live dialog inventory.
+PASS 390px: admin CRUD, filters, release gating, saved event, checkout, decoded payment and two admission QRs, live counts, print, cancellation, verification and live dialog inventory.
+PASS rendered print PDF: two pages decoded to distinct admission URLs.

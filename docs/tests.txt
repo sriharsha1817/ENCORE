@@ -1,0 +1,35 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_admin_dashboard (test_api.TicketTests.test_admin_dashboard) ... ok
+test_archive (test_api.TicketTests.test_archive) ... ok
+test_cancel_invalidates_tickets (test_api.TicketTests.test_cancel_invalidates_tickets) ... ok
+test_changed_quote (test_api.TicketTests.test_changed_quote) ... ok
+test_competing_orders_cannot_oversell (test_api.TicketTests.test_competing_orders_cannot_oversell) ... ok
+test_concurrent_cancel (test_api.TicketTests.test_concurrent_cancel) ... ok
+test_demo_scan_and_retry (test_api.TicketTests.test_demo_scan_and_retry) ... ok
+test_empty_report (test_api.TicketTests.test_empty_report) ... ok
+test_filters (test_api.TicketTests.test_filters) ... ok
+test_individual_tickets_created (test_api.TicketTests.test_individual_tickets_created) ... ok
+test_invalid_counts (test_api.TicketTests.test_invalid_counts) ... ok
+test_last_seat (test_api.TicketTests.test_last_seat) ... ok
+test_lifecycle (test_api.TicketTests.test_lifecycle) ... ok
+test_management (test_api.TicketTests.test_management) ... ok
+test_order_confirm (test_api.TicketTests.test_order_confirm) ... ok
+test_order_create (test_api.TicketTests.test_order_create) ... ok
+test_order_expired (test_api.TicketTests.test_order_expired) ... ok
+test_order_status_and_public_receipt (test_api.TicketTests.test_order_status_and_public_receipt) ... ok
+test_past (test_api.TicketTests.test_past) ... ok
+test_permissions (test_api.TicketTests.test_permissions) ... ok
+test_portal_login (test_api.TicketTests.test_portal_login) ... ok
+test_private_history (test_api.TicketTests.test_private_history) ... ok
+test_registration_and_login (test_api.TicketTests.test_registration_and_login) ... ok
+test_sale_postponed_during_checkout (test_api.TicketTests.test_sale_postponed_during_checkout) ... ok
+test_three_seats_have_stable_individual_ids (test_api.TicketTests.test_three_seats_have_stable_individual_ids) ... ok
+test_ticket_access_control (test_api.TicketTests.test_ticket_access_control) ... ok
+test_upgrade_legacy_schema_and_cancelled_passes (test_api.TicketTests.test_upgrade_legacy_schema_and_cancelled_passes) ... ok
+test_verify_endpoint (test_api.TicketTests.test_verify_endpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.989s
+
+OK

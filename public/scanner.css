@@ -1,0 +1,48 @@
+body {
+  background: #132d26;
+  color: #152820;
+  font-family: system-ui, sans-serif;
+}
+.card {
+  border-radius: 14px;
+  border-top: 8px solid #ccf678;
+  background: #f9fcf5;
+  box-shadow: 0 12px 60px #05150f50;
+}
+h1 {
+  letter-spacing: -0.055em;
+}
+.summary,
+.ref {
+  background: #e9efe7;
+}
+.status,
+.ref,
+.timer span {
+  font-variant-numeric: tabular-nums;
+}
+.demo-banner {
+  background: #eef6d7;
+  border-color: #b7cf8a;
+  color: #284923;
+}
+.btn {
+  border-radius: 8px;
+}
+.btn-pay,
+.btn-pay:hover {
+  background: #145842;
+  color: white;
+}
+.brand strong {
+  color: #125843;
+}
+button:focus-visible {
+  outline: 3px solid #2a6451;
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .card {
+    padding: 26px 19px;
+  }
+}
