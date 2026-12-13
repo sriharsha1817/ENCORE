@@ -1,6 +1,19 @@
 # Encore — Event Ticket Booking System
 
-Encore is a full-stack event ticket booking platform built for the Incubyte TDD assessment. It lets users discover live events, book tickets and manage their bookings. Admins can publish, edit and archive listings, add seats and monitor revenue through a metrics dashboard.
+**Incubyte internship assessment · Sri Harsha Bommineni**
+
+Encore lets a customer find a live event, book several seats in one order and receive a separate verifiable ticket for each attendee. The administrator’s box office tracks availability, confirmed ticket quantities and booking value as customers book and cancel.
+
+[Open the live application](https://encore-js98.onrender.com) · [Explore the interactive API documentation](https://encore-js98.onrender.com/docs)
+
+## Try the customer journey
+
+1. Open **Customer → New here? Create account**. Choose an event marked **On sale** with at least two seats. Prices are displayed in rupees and event times in India Standard Time.
+2. Select two tickets and continue to payment. Check the quantity, unit price and total. Choose **Confirm payment on this device** to complete the simulated checkout on one screen. The payment QR offers the same demo confirmation on a second device.
+3. Open **My bookings → View ticket**. Switch between the two tickets. Each has its own readable ID and admission QR. **Print all tickets** produces a separate page for each attendee.
+4. Cancel the booking before the event begins. The booking stays visible in the wallet, both admission links show cancelled status and the two seats return to inventory.
+
+For a local admin walkthrough, start the project as described below. Choose **Administrator**, enter `admin@encore.test` and use the password set during local startup. The customer registration form creates customer accounts only.
 
 ![Explore events](docs/explore.png)
 
@@ -45,7 +58,7 @@ Encore is a full-stack event ticket booking platform built for the Incubyte TDD 
 | Database | SQLite (persisted to `encore.sqlite`) |
 | Frontend | React 19, Vite 6, Tailwind CSS 4 |
 | Icons | lucide-react |
-| Testing | pytest, pytest-cov, FastAPI TestClient |
+| Testing | Python unittest, FastAPI TestClient, coverage.py, Playwright Chromium, zxing-cpp |
 | CI | GitHub Actions |
 | Container | Docker |
 
@@ -65,6 +78,8 @@ Both dashboards poll every two seconds and refresh on focus or reconnection. Adm
 
 Extract the entire ZIP. To reuse your own local accounts and bookings, stop the previous server, back up encore.sqlite and copy the closed database into the new project folder before first launch. The migration adds sale dates and backfills passes once. The ZIP includes the production frontend and a verified Git bundle for restoring the original commit history. To rebuild after editing React, run npm.cmd ci and npm.cmd run build.
 
+
+Prerequisites: Python 3.12. Install Node.js 22 or 24 with npm when building from a Git checkout or modifying the frontend.
 
 Double-click **start.cmd** or run it from a terminal in the project folder. It will:
 1. Detect Python 3.12 (via `py` launcher or PATH)
@@ -146,8 +161,8 @@ All event and booking routes require `Authorization: Bearer <token>` from login 
 
 ```sh
 # API tests with coverage
-python -m pip install pytest pytest-cov
-python -m coverage run --source=api,storage -m pytest test_api.py -v
+python -m pip install coverage
+python -m coverage run --source=api,storage -m unittest -v
 python -m coverage report -m
 
 # Browser / end-to-end tests (requires Playwright)
@@ -160,29 +175,50 @@ On Windows replace `python` with `.\.venv\Scripts\python.exe`.
 
 ### Verified results
 
+| Check | Recorded result |
+|---|---|
+| Backend suite | 28 tests passed, including concurrent last-seat requests, repeated payment confirmation and migration of legacy tickets |
+| API and storage statement coverage | 95% across 348 statements |
+| Browser journey | Passed at 1360 px desktop and 390 px mobile viewport widths |
+| Print verification | Two rendered PDF pages decoded to two distinct admission URLs |
+
+These figures describe the packaged release tested in isolated environments. The live deployment was separately checked for homepage rendering, OpenAPI availability and authentication on the events endpoint.
+
 See the [API results](docs/tests.txt), [statement coverage](docs/coverage.txt) and [desktop and mobile browser runs](docs/browser.txt). Browser checks create a disposable database and exercise separate customer, admin and scanner sessions. They decode the payment QR and each admission QR and verify inventory changes across sessions. Set SCREENSHOTS=1 to regenerate screenshots.
 
-## Two-Minute Review
+## Admin walkthrough
 
-1. Open the Customer portal, register and search for **Blue Hour Jazz**. Choose two tickets at ₹599 each and confirm the ₹1,198 total.
-2. Open **My bookings**. Click **View ticket** to see the printable pass. Cancel the booking and return to Explore to verify the two seats were restored.
-3. Sign out, switch to the **Administrator** portal and sign in. The Manage page shows the metrics dashboard.
-4. Create a future event, add seats and edit its price. A duplicate event code produces a 409 conflict.
-5. Open two browser tabs and try booking the last seat simultaneously — only one succeeds.
+1. In **Manage → Create event**, create an event with two seats and a future start time. Leave the optional sale opening blank for immediate sales.
+2. Open a separate browser profile or private window, sign in as a customer and book both seats. Watch the admin window update its confirmed ticket count, booking value and sold-out queue.
+3. Cancel from the customer wallet. Check that the event leaves the sold-out queue and its two seats become available again.
+4. Edit the ticket price, add seats or archive the event. Existing bookings retain their original totals. Archived listings disappear from discovery while their booking history remains accessible.
 
 ---
 
 ## Docker
 
 ```sh
+# Set ADMIN_PASSWORD and JWT_SECRET in your shell before first launch.
 docker build -t encore .
-docker run --rm -p 8000:8000 -v encore-data:/data \
-  -e ADMIN_PASSWORD=<your-password> \
-  -e JWT_SECRET=<long-random-secret> \
-  encore
+docker run --rm -p 8000:8000 -v encore-data:/data -e ADMIN_PASSWORD -e JWT_SECRET encore
 ```
 
 ---
+
+## Project structure and data model
+
+| Location | Responsibility |
+|---|---|
+| `src/main.jsx`, `src/style.css`, `src/studio.css` | React screens, interactions, responsive layout and print styling |
+| `api.py` | Authentication, release and inventory rules, checkout, QR verification and admin queries |
+| `storage.py`, `schema.sql`, `seed.py` | SQLite connections, schema and sample event creation |
+| `launch.py`, `start.cmd` | Local startup and first-time admin setup |
+| `test_api.py`, `checks/` | API regression tests and isolated browser verification |
+| `docs/`, `prompts/` | Screenshots, measured test results and AI session records |
+
+A **user** owns bookings. An **event** holds its schedule, ticket price and available seat count. An **order** records a time-limited checkout quote. Successful confirmation creates one **booking** and one **ticket item** per seat. The public admission link looks up the ticket through an opaque token and shows its current validity without exposing the customer’s email.
+
+For a hosted instance, mount durable storage at the configured database path and set `PUBLIC_BASE_URL` to the externally reachable HTTPS origin before issuing QR links. The deployed Encore origin is `https://encore-js98.onrender.com`. A phone opening a localhost URL connects to the phone itself.
 
 ## Implementation Notes
 
@@ -204,43 +240,25 @@ docker run --rm -p 8000:8000 -v encore-data:/data \
 
 ## My AI Usage
 
-ChatGPT / Codex implemented and browser-tested the dashboard redesign, including the new discovery controls, wallet filters and admin queue. It also integrated and tested the uploaded changes. It reproduced a rejected blank sale date, corrected scan confirmation and migration of cancelled passes, and exercised the two-session booking journey. See the [original conversation links](prompts/chatgpt.md).
+I used **ChatGPT with Codex** and **Amazon Q Developer** while developing this assessment. AI contributed to implementation, debugging, testing and documentation.
 
-
-### Tools Used
-
-- **Amazon Q Developer** (in-IDE, via AWS toolkit) — primary tool throughout the assessment
-
-### How I Used AI
-
-| Task | How AI helped |
+| Tool | How I used it |
 |---|---|
-| Project planning | Mapped the assessment requirements to API routes, database schema and React component tree |
-| Schema design | Suggested the `archived` soft-delete pattern and `BEGIN IMMEDIATE` for write serialisation |
-| TDD test suite | Generated the initial 12-test skeleton; I extended it to 15 tests covering portal login, admin dashboard and ticket view |
-| Backend API | Generated boilerplate for FastAPI route handlers; I added the portal-aware login logic, admin metrics aggregation and ticket endpoint |
-| Frontend | Generated the initial component structure; I added the dual portal UI, save/heart feature, admin metrics dashboard, printable ticket pass and password toggle |
-| Bug fixing | Diagnosed the `py -3.12` launcher failure (Python 3.12 installed at `C:\AICTE` but not registered with the py launcher) and fixed `start.cmd` with a PATH fallback |
-| Documentation | Drafted the README structure; I filled in all project-specific details, decisions and the AI usage section |
+| ChatGPT / Codex | Interpreted the assessment and recruitment FAQ, developed the React and FastAPI workflows, revised the dashboard design, integrated changes from my local project, generated automated tests and ran the desktop and mobile booking journeys. It also helped prepare this README and the submission package. |
+| Amazon Q Developer | Assisted in my local IDE with Windows environment and launcher issues, project setup and application changes. The project includes the session material from that workflow. |
 
-### Reflection
+I ran Encore locally in VS Code, reviewed the customer experience and requested changes after using it. In particular, the original sign-in screen made admin access hard to discover. That feedback led to distinct customer and administrator entrances. I also requested individual admission QRs and a separate demo payment step so a reviewer could follow a booking from selection to verification.
 
-AI accelerated the scaffolding phase significantly — getting a working FastAPI + React skeleton took minutes rather than hours. The most valuable part of the workflow was using AI to generate test cases first (TDD red phase), then using those failing tests as a specification to drive the implementation. This caught several edge cases early: the concurrent last-seat race condition, the double-cancel guard and the price-change scenario all came from AI-suggested test cases that I then verified manually.
+**Reflection.** AI helped me iterate quickly, but seeing a QR image on screen was insufficient to establish that checkout worked. During integration, the scanned payment page failed confirmation, and older cancelled bookings could receive valid passes during migration. Reproducing those cases, adding regression tests and decoding the actual printed codes gave me concrete evidence for the final behaviour.
 
-The areas where I had to override or correct AI output:
-- The portal login logic (AI initially allowed admins to log in via the customer portal)
-- The admin metrics query (AI used a subquery; I rewrote it as a single LEFT JOIN with conditional aggregation for clarity)
-- The `start.cmd` fix (AI suggested `py -3.12 || python` but the `||` operator in cmd.exe does not work with `set` assignments — required a two-step approach)
-
-AI is most effective as a pair programmer that handles boilerplate and suggests patterns, while the developer owns the business logic, reviews every output and writes the tests that validate correctness.
-
----
+AI session material is in the repository’s root `prompts/` directory. [ChatGPT session links](prompts/chatgpt.md) · [Amazon Q session material](prompts/README.md)
 
 ## Screenshots
 
 ![Sign in](docs/login.png)
 ![Explore events](docs/explore.png)
 ![My bookings](docs/tickets.png)
+![Individual admission ticket and verification QR](docs/ticket.png)
 ![Administrator portal](docs/admin-login.png)
 ![Event management](docs/admin.png)
 
